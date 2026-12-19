@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+
+/* Identidade visual do protótipo VIGIA (PDF refinado).
+   Para trocar o tema, altere só estas variáveis. */
+@theme {
+  --font-sans: ui-sans-serif, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  --color-fundo: #eef5f2;
+  --color-fundo-detalhe: #d9ece5;
+  --color-card: #ffffff;
+  --color-borda: #dbe6e2;
+  --color-nota: #e2ecea;
+
+  --color-texto: #0f2742;
+  --color-texto-2: #5b6b7a;
+  --color-texto-3: #8796a3;
+
+  --color-verde: #12936b;
+  --color-verde-claro: #16a57a;
+  --color-verde-escuro: #0b5e45;
+  --color-verde-texto: #0b6b4f;
+  --color-menta: #dff2ea;
+
+  --color-vermelho: #c8213a;
+  --color-vermelho-escuro: #8e1428;
+  --color-vermelho-claro: #fde8eb;
+
+  --color-laranja: #c96f06;
+  --color-laranja-claro: #fdecd6;
+
+  --color-azul: #2563eb;
+  --color-azul-claro: #e3edfb;
+
+  --color-cinza: #94a3b8;
+  --color-marinho: #12305a;
+
+  --shadow-card: 0 1px 2px rgb(15 39 66 / 0.04), 0 6px 18px rgb(15 39 66 / 0.06);
+  --shadow-botao: 0 8px 18px rgb(11 94 69 / 0.25);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-fundo font-sans text-texto antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-verde-claro);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .gradiente-verde {
+    background-image: linear-gradient(100deg, var(--color-verde-claro) 0%, var(--color-verde) 45%, var(--color-verde-escuro) 100%);
+  }
+  .gradiente-vermelho {
+    background-image: linear-gradient(100deg, #c8213a 0%, #a3172f 100%);
+  }
+  .gradiente-marinho {
+    background-image: linear-gradient(100deg, #1e4470 0%, #0f2742 100%);
+  }
+  .pontilhado {
+    background-image: radial-gradient(rgb(15 39 66 / 0.12) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .aparecer {
+    animation: aparecer 0.25s ease-out both;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
