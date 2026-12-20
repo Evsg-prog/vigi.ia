@@ -2,6 +2,8 @@
 import { ChevronRight, ClipboardList, FileText, Megaphone, Network, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import { BlocoIcone, Cartao, TituloPagina } from '../components/ui.jsx'
+import { podeAcessarRota } from '../data/permissions.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 const ITENS = [
   { para: '/relatorios', icone: FileText, titulo: 'Relatórios', texto: 'Consulte e baixe resumos em PDF.' },
@@ -12,11 +14,14 @@ const ITENS = [
 ]
 
 export default function MorePage() {
+  const { perfil } = useAuth()
+  const itens = ITENS.filter((item) => podeAcessarRota(perfil?.role, item.para))
+
   return (
     <>
       <TituloPagina titulo="Mais" subtitulo="Outras áreas do VIGIA." />
       <ul className="grid gap-4 lg:grid-cols-2">
-        {ITENS.map((item) => (
+        {itens.map((item) => (
           <li key={item.para}>
             <Link to={item.para} className="group block">
               <Cartao className="flex items-center gap-4 p-5 transition group-hover:border-verde">

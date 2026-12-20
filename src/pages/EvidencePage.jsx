@@ -63,7 +63,7 @@ export default function EvidencePage() {
     try {
       const id = await salvarMetadados(codigoSelecionado, inspecao)
       if (id === null) {
-        setMensagem({ tipo: 'erro', texto: 'O servidor recusou: seu perfil não pode anexar a este registro. A tentativa foi auditada.' })
+        setMensagem({ tipo: 'erro', texto: 'Ação recusada: seu perfil não pode anexar a este registro. A tentativa foi auditada.' })
       } else {
         setMensagem({ tipo: 'sucesso', texto: `Metadados guardados no ${codigoSelecionado}. O arquivo continua só no seu aparelho.` })
         setInspecao(null)
@@ -146,7 +146,7 @@ export default function EvidencePage() {
       {registros.carregando && <Carregando />}
       {registros.erro && <ErroCarregamento erro={registros.erro} aoTentarNovamente={registros.recarregar} />}
       {registros.dados && registros.dados.length === 0 && (
-        <Cartao className="p-5 text-sm text-texto-2">Nenhum registro do banco disponível para o seu perfil.</Cartao>
+        <Cartao className="p-5 text-sm text-texto-2">Nenhum registro de demonstração disponível para o seu perfil.</Cartao>
       )}
       {registros.dados && registros.dados.length > 0 && (
         <>
@@ -219,7 +219,10 @@ function ItemArquivo({ arquivo }) {
               {estilo.rotulo} • {arquivo.note ?? formatarTamanho(arquivo.size_bytes)}
             </span>
           </span>
-          <span className="self-start">{arquivo.sha256 ? <Etiqueta>SHA-256</Etiqueta> : <Etiqueta cor="cinza">Texto</Etiqueta>}</span>
+          <span className="flex flex-col items-end gap-1 self-start">
+            {arquivo.sha256 ? <Etiqueta>SHA-256</Etiqueta> : <Etiqueta cor="cinza">Texto</Etiqueta>}
+            {arquivo.is_demo && <Etiqueta cor="cinza">Fictício</Etiqueta>}
+          </span>
         </button>
 
         {aberto && (

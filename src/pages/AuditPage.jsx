@@ -1,4 +1,4 @@
-// Auditoria e controle de acesso. A consulta passa pelo banco (read_audit_logs):
+// Auditoria e controle de acesso. A consulta passa pelo serviço de demonstração:
 // quem não é administrador é recusado e a tentativa fica registrada.
 import { Check, ShieldAlert, X } from 'lucide-react'
 import { Cartao, Carregando, ErroCarregamento, Etiqueta, Nota, TituloPagina, TituloSecao } from '../components/ui.jsx'
@@ -55,7 +55,7 @@ export default function AuditPage() {
         <div className="aparecer rounded-3xl border-2 border-vermelho bg-vermelho-claro p-6" role="alert">
           <div className="flex items-center gap-3 text-vermelho-escuro">
             <ShieldAlert className="h-7 w-7" aria-hidden="true" />
-            <p className="text-xl font-bold">Acesso bloqueado pelo servidor</p>
+            <p className="text-xl font-bold">Acesso bloqueado pelo controle de acesso</p>
           </div>
           <p className="mt-2 text-sm text-vermelho-escuro">{dados.message}</p>
           <p className="mt-2 text-sm text-vermelho-escuro/80">
@@ -84,8 +84,8 @@ export default function AuditPage() {
       )}
 
       <Nota>
-        As regras de acesso estão no banco de dados (Row Level Security e funções), não só na tela. A auditoria guarda o
-        perfil, a ação e o código do registro, nunca conteúdos ou dados pessoais.
+        As regras de acesso ficam na camada de dados da demonstração e nas rotas, não só nos botões da tela. A auditoria fica
+        só nesta aba do navegador e guarda o perfil, a ação e o código do registro, nunca conteúdos ou dados pessoais.
       </Nota>
     </>
   )

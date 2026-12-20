@@ -79,6 +79,7 @@ export function BlocoIcone({ icone: Icone, cor = 'menta', tamanho = 'md', classN
 
 const CORES_ETIQUETA = {
   vermelho: 'bg-vermelho-claro text-vermelho',
+  vinho: 'bg-vermelho-escuro text-white',
   laranja: 'bg-laranja-claro text-laranja',
   verde: 'bg-menta text-verde-texto',
   azul: 'bg-azul-claro text-azul',

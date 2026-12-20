@@ -25,17 +25,33 @@ export const PAPEIS = {
 }
 
 export const PERFIS_DEMO = [
-  { papel: 'cidadao', email: 'cidadao@vigia.demo', descricao: 'Analisa conteúdos e consulta os próprios registros.' },
-  { papel: 'investigador', email: 'investigador@vigia.demo', descricao: 'Consulta todos os registros, provas e relações.' },
-  { papel: 'admin', email: 'admin@vigia.demo', descricao: 'Consulta a auditoria e as permissões.' },
+  {
+    papel: 'cidadao',
+    botao: 'Entrar como Cidadão',
+    descricao: 'Analisa conteúdos e consulta os próprios registros.',
+    itens: ['Acesso às funcionalidades para cidadãos.', 'Não acessa as relações entre registros.'],
+  },
+  {
+    papel: 'investigador',
+    botao: 'Entrar como Investigador',
+    descricao: 'Consulta todos os registros, provas e relações.',
+    itens: ['Acesso às funcionalidades de investigação.', 'Pode visualizar relações entre registros.'],
+  },
+  {
+    papel: 'admin',
+    botao: 'Entrar como Administrador',
+    descricao: 'Acesso completo, incluindo a auditoria.',
+    itens: ['Acesso administrativo e completo ao sistema.', 'Consulta a auditoria e as permissões.'],
+  },
 ]
 
-// O que cada perfil pode fazer (espelha as regras do banco).
+// O que cada perfil pode fazer (as mesmas regras aplicadas em data/permissions.js e services/demoStore.js).
 export const PERMISSOES = [
   { acao: 'Analisar links, mensagens e arquivos', cidadao: true, investigador: true, admin: true },
   { acao: 'Ver os próprios registros', cidadao: true, investigador: true, admin: true },
   { acao: 'Ver registros de outras pessoas', cidadao: false, investigador: true, admin: true },
   { acao: 'Anexar metadados de arquivos', cidadao: 'próprios', investigador: true, admin: true },
+  { acao: 'Ver relações entre registros', cidadao: false, investigador: true, admin: true },
   { acao: 'Alterar a situação de um registro', cidadao: false, investigador: true, admin: true },
   { acao: 'Consultar a auditoria', cidadao: false, investigador: false, admin: true },
 ]
@@ -47,6 +63,7 @@ export const ACOES_AUDITORIA = {
   abrir_canal_oficial: 'Abriu um canal oficial',
   alterar_situacao: 'Alterar situação de registro',
   consultar_auditoria: 'Consultar auditoria',
+  acessar_relacoes: 'Abrir relações entre registros',
   anexar_evidencia: 'Anexar metadados de arquivo',
 }
 

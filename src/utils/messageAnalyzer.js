@@ -1,17 +1,12 @@
 // Análise LOCAL de mensagens. O texto é mascarado antes, nunca sai do
 // navegador e não é guardado. Aqui só existem regras de palavras e padrões.
 
-import { classificarRisco } from '../data/signals.js'
+import { avaliarRisco } from '../data/signals.js'
 import { mascararDadosPessoais } from './mask.js'
+import { normalizar } from './text.js'
 import { analisarUrl, extrairUrls } from './urlAnalyzer.js'
 
-/** Remove acentos e padroniza para comparar palavras. */
-export function normalizar(texto) {
-  return String(texto ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-}
+export { normalizar }
 
 // Cada regra: código do sinal + expressões (já sem acento, em minúsculas).
 const REGRAS = [
@@ -69,7 +64,7 @@ const REGRAS = [
 /**
  * Analisa uma mensagem.
  * @param {string} textoOriginal
- * @returns {{ sinais: string[], risco: string, ocultados: object, totalOcultados: number, linksEncontrados: number }}
+ * @returns {{ sinais: string[], risco: string, pontuacao: number, ocultados: object, totalOcultados: number, linksEncontrados: number }}
  */
 export function analisarMensagem(textoOriginal) {
   // 1) Mascara dados pessoais ANTES de qualquer outra coisa.
@@ -87,17 +82,22 @@ export function analisarMensagem(textoOriginal) {
   const algumLinkSuspeito = links.some((l) => analisarUrl(l).risco !== 'baixo')
   if (algumLinkSuspeito) sinais.add('link_suspeito')
 
-  // 3) Combinações que tornam o risco alto mesmo com poucos sinais.
+  // 3) Combinações típicas de golpe garantem um nível mínimo, mesmo com poucos pontos.
   const pedeDinheiro = sinais.has('pedido_pix') || sinais.has('transferencia')
+  const pedeAcesso = sinais.has('pedido_senha') || sinais.has('pedido_codigo')
   const forcarAlto =
     sinais.has('extorsao') ||
     (pedeDinheiro && (sinais.has('urgencia') || sinais.has('falsa_identidade'))) ||
-    ((sinais.has('pedido_senha') || sinais.has('pedido_codigo')) && (sinais.has('link_na_mensagem') || sinais.has('falsa_identidade')))
+    (pedeAcesso && (sinais.has('link_na_mensagem') || sinais.has('falsa_identidade')))
+  // Ameaça + exigência de pagamento: indício consistente de possível extorsão (crime).
+  const forcarCritico = sinais.has('extorsao') && (pedeDinheiro || sinais.has('urgencia'))
 
   const lista = [...sinais]
+  const { risco, pontuacao } = avaliarRisco(lista, { minimo: forcarCritico ? 'critico' : forcarAlto ? 'alto' : 'baixo' })
   return {
     sinais: lista,
-    risco: classificarRisco(lista, { forcarAlto }),
+    risco,
+    pontuacao,
     ocultados,
     totalOcultados: total,
     linksEncontrados: links.length,

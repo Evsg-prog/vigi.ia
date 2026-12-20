@@ -1,5 +1,5 @@
 // Detalhe de um registro (aberto a partir da tela 07).
-// A troca de situação aparece para todos os perfis: quem decide é o banco,
+// A troca de situação aparece para todos os perfis: quem decide é a camada de dados,
 // que recusa e registra na auditoria a tentativa de um perfil sem permissão.
 import { ArrowLeft, Download, FileUp, History } from 'lucide-react'
 import { useState } from 'react'
@@ -7,6 +7,8 @@ import { Link, useParams } from 'react-router'
 import { EtiquetaRisco, Situacao } from '../components/risk.jsx'
 import { Aviso, BotaoContorno, BotaoPrimario, Cartao, Carregando, ErroCarregamento, Etiqueta, Nota, Rotulo, TituloSecao, Vazio, classeCampo } from '../components/ui.jsx'
 import { CATEGORIAS, SITUACOES } from '../data/catalog.js'
+import { podeAcessar } from '../data/permissions.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { useAsync } from '../hooks/useAsync.js'
 import { useSessionData } from '../hooks/useSessionData.js'
 import { registrarEvento } from '../services/audit.js'
@@ -51,6 +53,8 @@ function adaptarLocal(r) {
 }
 
 function Detalhe({ registro, ehLocal, aoAtualizar }) {
+  const { perfil } = useAuth()
+  const veRelacoes = podeAcessar(perfil?.role, 'relacoes')
   const [novaSituacao, setNovaSituacao] = useState(registro.status)
   const [salvando, setSalvando] = useState(false)
   const [resposta, setResposta] = useState(null)
@@ -60,7 +64,7 @@ function Detalhe({ registro, ehLocal, aoAtualizar }) {
     setResposta(null)
     try {
       const r = await alterarSituacao(registro.code, novaSituacao)
-      setResposta({ tipo: r.allowed ? 'sucesso' : 'erro', texto: r.allowed ? 'Situação atualizada e registrada na auditoria.' : `Ação bloqueada pelo servidor: ${r.message} A tentativa foi registrada na auditoria.` })
+      setResposta({ tipo: r.allowed ? 'sucesso' : 'erro', texto: r.allowed ? 'Situação atualizada e registrada na auditoria.' : `Ação bloqueada pelo controle de acesso: ${r.message} A tentativa foi registrada na auditoria.` })
       if (r.allowed) aoAtualizar()
     } catch (e) {
       setResposta({ tipo: 'erro', texto: e.message })
@@ -103,7 +107,7 @@ function Detalhe({ registro, ehLocal, aoAtualizar }) {
 
       {registro.incident_indicators.length > 0 && (
         <>
-          <TituloSecao acao={<Link to="/relacoes" className="text-sm font-bold text-verde-texto hover:underline">Ver relações</Link>}>
+          <TituloSecao acao={veRelacoes && <Link to="/relacoes" className="text-sm font-bold text-verde-texto hover:underline">Ver relações</Link>}>
             Indicadores
           </TituloSecao>
           <ul className="flex flex-wrap gap-2">
@@ -175,7 +179,7 @@ function Detalhe({ registro, ehLocal, aoAtualizar }) {
                 {salvando ? 'Enviando…' : 'Atualizar'}
               </BotaoContorno>
             </div>
-            <p className="mt-2 text-xs text-texto-3">Só investigador e administração podem alterar. O servidor confere o perfil.</p>
+            <p className="mt-2 text-xs text-texto-3">Só investigador e administração podem alterar. O controle de acesso confere o perfil.</p>
             {resposta && <Aviso tipo={resposta.tipo}>{resposta.texto}</Aviso>}
           </Cartao>
         </>

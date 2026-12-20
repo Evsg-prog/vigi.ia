@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Logo } from '../components/ui.jsx'
 import { PAPEIS } from '../data/catalog.js'
+import { podeAcessarRota } from '../data/permissions.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { useSessionData } from '../hooks/useSessionData.js'
 
@@ -57,9 +58,12 @@ export function AppLayout() {
     window.scrollTo(0, 0)
   }, [pathname])
 
-  async function aoSair() {
+  // Só aparecem no menu as áreas que o perfil pode abrir.
+  const itensMais = ITENS_MAIS.filter((item) => podeAcessarRota(perfil?.role, item.para))
+
+  function aoSair() {
     limparTudo()
-    await sair()
+    sair()
     navegar('/entrar', { replace: true })
   }
 
@@ -81,7 +85,7 @@ export function AppLayout() {
             <ItemLateral key={aba.para} {...aba} ativo={aba.ativa(pathname)} />
           ))}
           <p className="mt-6 mb-1 px-4 text-xs font-bold tracking-[0.12em] text-texto-3 uppercase">Mais</p>
-          {ITENS_MAIS.map((item) => (
+          {itensMais.map((item) => (
             <ItemLateral key={item.para} para={item.para} rotulo={item.rotulo} ativo={pathname === item.para} />
           ))}
         </nav>
@@ -89,7 +93,7 @@ export function AppLayout() {
           <p className="font-bold text-texto">{perfil?.display_name}</p>
           <p className="text-texto-2">Perfil: {PAPEIS[perfil?.role]}</p>
           <button type="button" onClick={aoSair} className="mt-3 inline-flex items-center gap-2 font-bold text-verde-texto hover:underline">
-            <LogOut className="h-4 w-4" aria-hidden="true" /> Sair
+            <LogOut className="h-4 w-4" aria-hidden="true" /> Sair e trocar de perfil
           </button>
         </div>
       </aside>
@@ -113,8 +117,8 @@ export function AppLayout() {
                 type="button"
                 onClick={aoSair}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-texto-2 hover:bg-menta lg:hidden"
-                aria-label="Sair"
-                title="Sair"
+                aria-label="Sair e trocar de perfil"
+                title="Sair e trocar de perfil"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>

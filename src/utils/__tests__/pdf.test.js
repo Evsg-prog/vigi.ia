@@ -26,7 +26,7 @@ describe('PDF', () => {
   })
   it('relatório de análise lista os sinais', () => {
     const doc = montarPdfAnalise({ code: 'ANL-0128', kind: 'link', risk: 'alto', signals: ['imitacao_marca'], created_at: '2026-12-18T11:00:00Z' }, 'REL-0041')
-    expect(doc.output()).toContain('Nome de site parecido')
+    expect(doc.output()).toContain('Domínio usa o nome de uma marca conhecida')
   })
   it('relatório de atividades traz os totais', () => {
     const doc = montarPdfAtividades(

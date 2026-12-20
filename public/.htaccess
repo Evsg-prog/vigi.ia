@@ -18,9 +18,9 @@
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "no-referrer"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  # O navegador só pode conversar com o próprio site e com o Supabase.
-  # Mensagens e arquivos analisados nunca saem do aparelho.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  # Modo demonstração: sem banco nem serviços externos. O navegador só conversa com o próprio site.
+  # Mensagens, links e arquivos analisados nunca saem do aparelho.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 </IfModule>
 
 # 3) Não listar pastas

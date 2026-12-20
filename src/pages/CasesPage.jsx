@@ -1,4 +1,4 @@
-// Tela 07 — Seus registros. A lista vem do banco (RLS: cidadão vê só os seus)
+// Tela 07 — Seus registros. A lista vem dos dados fictícios (cidadão vê só os seus)
 // mais os registros de demonstração feitos nesta sessão (só na memória).
 import { Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -96,7 +96,7 @@ export default function CasesPage() {
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-bold text-verde-texto">{r.code}</span>
                   <span className="flex gap-2">
-                    {r.local && <Etiqueta cor="cinza">Só nesta sessão</Etiqueta>}
+                    {r.local ? <Etiqueta cor="cinza">Só nesta sessão</Etiqueta> : <Etiqueta cor="cinza">Fictício</Etiqueta>}
                     <EtiquetaRisco risco={r.risk} />
                   </span>
                 </div>

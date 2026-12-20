@@ -1,5 +1,5 @@
-// Tela 10 — Relações entre registros. Calculadas a partir dos indicadores fictícios
-// que o perfil pode ver (RLS). Uma relação sugerida não prova autoria.
+// Tela 10 — Relações entre registros. Só investigador e administração (rota protegida em App.jsx).
+// Calculadas a partir dos indicadores fictícios. Uma relação sugerida não prova autoria.
 import { Link2, MessageSquare, Users } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -41,7 +41,10 @@ export default function RelationsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-lg font-bold">{tipo.titulo}</p>
-                    <Etiqueta>Possível</Etiqueta>
+                    <span className="flex gap-1">
+                      <Etiqueta>Possível</Etiqueta>
+                      <Etiqueta cor="cinza">Fictício</Etiqueta>
+                    </span>
                   </div>
                   <p className="text-sm text-texto-2">{tipo.descricao}</p>
                   <ul className="mt-2 space-y-1 text-sm">

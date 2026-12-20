@@ -52,7 +52,11 @@ export default function HomePage() {
               para="/casos"
               dica={`${dados.altoRiscoAnalises} análises e ${dados.altoRiscoOcorrencias} ocorrências com risco alto`}
             />
-            <Indicador rotulo="Possíveis relações" valor={dados.relacoes} icone={Network} cor="laranja" para="/relacoes" />
+            {dados.relacoes != null ? (
+              <Indicador rotulo="Possíveis relações" valor={dados.relacoes} icone={Network} cor="laranja" para="/relacoes" />
+            ) : (
+              <Indicador rotulo="Relatórios" valor={dados.relatorios} icone={FileText} cor="laranja" para="/relatorios" />
+            )}
           </div>
 
           <TituloSecao>Atividade recente</TituloSecao>
@@ -74,7 +78,7 @@ export default function HomePage() {
                 para={`/casos/${dados.ultimaOcorrencia.code}`}
                 icone={Folder}
                 cor="menta"
-                titulo="Ocorrência registrada"
+                titulo="Ocorrência registrada (fictícia)"
                 texto={`Suspeita de ${CATEGORIAS[dados.ultimaOcorrencia.category].toLowerCase()}`}
                 etiqueta={<Etiqueta cor="verde">{dados.ultimaOcorrencia.code}</Etiqueta>}
               />
@@ -86,7 +90,7 @@ export default function HomePage() {
       )}
 
       <RodapeDemo>
-        Os números exibidos são demonstrativos: vêm de registros fictícios do banco de dados e mudam conforme o perfil.
+        Os números exibidos são demonstrativos: vêm de registros fictícios guardados só nesta aba e mudam conforme o perfil.
       </RodapeDemo>
     </>
   )

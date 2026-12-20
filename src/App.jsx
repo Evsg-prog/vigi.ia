@@ -1,10 +1,11 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router'
-import { Carregando, Logo } from './components/ui.jsx'
+import { Carregando } from './components/ui.jsx'
 import { AuthProvider } from './contexts/AuthProvider.jsx'
 import { SessionDataProvider } from './contexts/SessionDataProvider.jsx'
+import { podeAcessar } from './data/permissions.js'
 import { useAuth } from './hooks/useAuth.js'
 import { AppLayout } from './layouts/AppLayout.jsx'
-import { supabaseConfigurado } from './lib/supabase.js'
+import AccessDeniedPage from './pages/AccessDeniedPage.jsx'
 import AnalyzeHubPage from './pages/AnalyzeHubPage.jsx'
 import AuditPage from './pages/AuditPage.jsx'
 import CaseDetailPage from './pages/CaseDetailPage.jsx'
@@ -24,8 +25,6 @@ import ReportsPage from './pages/ReportsPage.jsx'
 import ResultPage from './pages/ResultPage.jsx'
 
 export default function App() {
-  if (!supabaseConfigurado) return <ConfiguracaoAusente />
-
   return (
     <AuthProvider>
       <SessionDataProvider>
@@ -55,7 +54,14 @@ function Rotas() {
         <Route path="casos/novo" element={<NewCasePage />} />
         <Route path="casos/:codigo" element={<CaseDetailPage />} />
         <Route path="provas" element={<EvidencePage />} />
-        <Route path="relacoes" element={<RelationsPage />} />
+        <Route
+          path="relacoes"
+          element={
+            <ExigeArea area="relacoes">
+              <RelationsPage />
+            </ExigeArea>
+          }
+        />
         <Route path="relatorios" element={<ReportsPage />} />
         <Route path="protecao" element={<ProtectionPage />} />
         <Route path="denuncias" element={<ReportCenterPage />} />
@@ -75,15 +81,9 @@ function ExigeLogin({ children }) {
   return children
 }
 
-function ConfiguracaoAusente() {
-  return (
-    <main className="mx-auto max-w-lg px-6 py-16">
-      <Logo />
-      <h1 className="mt-8 text-2xl font-bold">Configuração pendente</h1>
-      <p className="mt-2 text-texto-2">
-        O site foi gerado sem as variáveis VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY. Preencha o arquivo .env.local e rode
-        <code className="mx-1 rounded bg-white px-1.5 py-0.5">npm run build</code> de novo.
-      </p>
-    </main>
-  )
+/** Bloqueia a página para perfis sem permissão, mesmo quando a URL é digitada direto. */
+function ExigeArea({ area, children }) {
+  const { perfil } = useAuth()
+  if (!podeAcessar(perfil?.role, area)) return <AccessDeniedPage area={area} />
+  return children
 }

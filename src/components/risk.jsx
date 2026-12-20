@@ -1,11 +1,11 @@
 // Indicadores de risco e situação, com as cores do protótipo.
-import { TriangleAlert, ShieldCheck, CircleAlert } from 'lucide-react'
-import { NIVEIS_RISCO } from '../data/signals.js'
+import { CircleAlert, OctagonAlert, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { FAIXAS, NIVEIS_RISCO, ORDEM_RISCO } from '../data/signals.js'
 import { SITUACOES } from '../data/catalog.js'
 import { Etiqueta } from './ui.jsx'
 
-const COR_RISCO = { baixo: 'verde', medio: 'laranja', alto: 'vermelho' }
-const BARRA_RISCO = { baixo: 'bg-verde-escuro', medio: 'bg-laranja', alto: 'bg-vermelho' }
+const COR_RISCO = { baixo: 'verde', medio: 'laranja', alto: 'vermelho', critico: 'vinho' }
+const BARRA_RISCO = { baixo: 'bg-verde-escuro', medio: 'bg-laranja', alto: 'bg-vermelho', critico: 'bg-vermelho-escuro' }
 const PONTO_SITUACAO = { blue: 'bg-azul', orange: 'bg-laranja', green: 'bg-verde', gray: 'bg-cinza' }
 
 export function EtiquetaRisco({ risco }) {
@@ -27,6 +27,14 @@ export function Situacao({ status }) {
 }
 
 const ESTILO_CARTAO = {
+  critico: {
+    borda: 'border-vermelho-escuro',
+    topo: 'bg-vermelho-escuro',
+    fundo: 'bg-vermelho-claro',
+    texto: 'text-vermelho-escuro',
+    icone: OctagonAlert,
+    rotuloTopo: 'Risco crítico',
+  },
   alto: {
     borda: 'border-vermelho',
     topo: 'gradiente-vermelho',
@@ -53,12 +61,15 @@ const ESTILO_CARTAO = {
   },
 }
 
-/** Cartão grande do topo da página de resultado. */
-export function CartaoRisco({ risco }) {
-  const e = ESTILO_CARTAO[risco]
+/**
+ * Cartão grande do topo da página de resultado.
+ * @param {{ risco: string, pontuacao?: number, titulo?: string }} props
+ */
+export function CartaoRisco({ risco, pontuacao, titulo }) {
+  const e = ESTILO_CARTAO[risco] ?? ESTILO_CARTAO.medio
   const Icone = e.icone
-  const niveis = ['baixo', 'medio', 'alto']
-  const coresBarra = { baixo: 'bg-[#b9d9cf]', medio: 'bg-[#f0c18f]', alto: 'bg-vermelho' }
+  const niveis = ORDEM_RISCO
+  const coresBarra = { baixo: 'bg-[#b9d9cf]', medio: 'bg-[#f0c18f]', alto: 'bg-vermelho', critico: 'bg-vermelho-escuro' }
 
   return (
     <section className={`overflow-hidden rounded-3xl border-2 ${e.borda} ${e.fundo} shadow-card`} aria-label={NIVEIS_RISCO[risco].rotulo}>
@@ -66,9 +77,10 @@ export function CartaoRisco({ risco }) {
         <Icone className="h-5 w-5" aria-hidden="true" /> {e.rotuloTopo}
       </div>
       <div className="px-6 pt-4 pb-3">
-        <p className={`text-[1.7rem] font-extrabold ${e.texto}`}>{NIVEIS_RISCO[risco].titulo}</p>
+        <p className={`text-[1.7rem] leading-tight font-extrabold ${e.texto}`}>{titulo ?? NIVEIS_RISCO[risco].titulo}</p>
         <p className={`text-sm ${e.texto}`}>Esta avaliação é indicativa. Não comprova fraude ou crime.</p>
-        <div className="mt-4 grid grid-cols-3 gap-2" aria-hidden="true">
+        {Number.isFinite(pontuacao) && <Pontuacao valor={pontuacao} cor={e.texto} />}
+        <div className="mt-4 grid grid-cols-4 gap-2" aria-hidden="true">
           {niveis.map((n) => (
             <div key={n} className="text-center">
               <span className={`block h-2.5 rounded-full ${coresBarra[n]} ${n === risco ? '' : 'opacity-60'}`} />
@@ -80,5 +92,32 @@ export function CartaoRisco({ risco }) {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Barra da pontuação de suspeita (0 a 100) com as marcas das faixas. */
+function Pontuacao({ valor, cor }) {
+  return (
+    <div className="mt-4">
+      <p className={`flex items-baseline justify-between text-sm font-bold ${cor}`}>
+        <span>Pontuação de suspeita</span>
+        <span>
+          <span className="text-2xl font-extrabold">{valor}</span>/100
+        </span>
+      </p>
+      <div
+        className={`relative mt-1.5 h-3 overflow-hidden rounded-full bg-white/80 ${cor}`}
+        role="meter"
+        aria-label="Pontuação de suspeita"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={valor}
+      >
+        <span className="absolute inset-y-0 left-0 rounded-full bg-current transition-[width] duration-500" style={{ width: `${valor}%` }} />
+        {Object.values(FAIXAS).map((f) => (
+          <span key={f} className="absolute inset-y-0 w-px bg-texto/30" style={{ left: `${f}%` }} aria-hidden="true" />
+        ))}
+      </div>
+    </div>
   )
 }

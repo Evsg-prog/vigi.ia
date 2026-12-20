@@ -2,7 +2,7 @@
 // não são laudo pericial nem documento oficial.
 import { jsPDF } from 'jspdf'
 import { CATEGORIAS, SITUACOES } from '../data/catalog.js'
-import { NIVEIS_RISCO, SINAIS } from '../data/signals.js'
+import { NIVEIS_RISCO, SINAIS, calcularPontuacao } from '../data/signals.js'
 import { formatarData, formatarDataHora, formatarTamanho } from './format.js'
 import { recomendacoesPara } from './recommendations.js'
 
@@ -141,6 +141,7 @@ export function montarPdfAnalise(analise, codigoRelatorio = analise.code) {
   w.campo('Análise', analise.code)
   w.campo('Tipo', { link: 'Link', mensagem: 'Mensagem', arquivo: 'Arquivo' }[analise.kind])
   w.campo('Risco indicativo', NIVEIS_RISCO[analise.risk]?.rotulo)
+  w.campo('Pontuação de suspeita', `${analise.score ?? calcularPontuacao(analise.signals)}/100`)
   w.campo('Data e hora', formatarDataHora(analise.created_at))
 
   w.secao('Sinais encontrados')
@@ -148,7 +149,9 @@ export function montarPdfAnalise(analise, codigoRelatorio = analise.code) {
   analise.signals.forEach((c) => w.paragrafo(`• ${SINAIS[c]?.titulo}: ${SINAIS[c]?.explicacao}`))
 
   w.secao('Recomendações')
-  recomendacoesPara(analise.signals, analise.kind).forEach((r) => w.paragrafo(`• ${r.titulo}: ${r.explicacao}`))
+  recomendacoesPara(analise.signals, analise.kind, { risco: analise.risk, conteudoAnalisado: analise.signals.some((c) => SINAIS[c]?.grupo === 'conteudo') }).forEach((r, i) =>
+    w.paragrafo(`${i + 1}. ${r.titulo}: ${r.explicacao}`),
+  )
 
   w.secao('Observações')
   w.paragrafo('O conteúdo analisado (link ou mensagem) não foi guardado. Este resumo contém apenas o resultado.')
@@ -163,7 +166,7 @@ export function montarPdfAtividades(resumo, codigoRelatorio) {
   w.campo('Análises', resumo.analises)
   w.campo('Ocorrências', resumo.ocorrencias)
   w.campo('Alto risco', resumo.altoRisco)
-  w.campo('Possíveis relações', resumo.relacoes)
+  if (resumo.relacoes != null) w.campo('Possíveis relações', resumo.relacoes)
 
   w.secao('Ocorrências por categoria')
   Object.entries(resumo.porCategoria).forEach(([cat, n]) => w.campo(CATEGORIAS[cat], n))

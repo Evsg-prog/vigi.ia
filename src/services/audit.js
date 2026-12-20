@@ -1,16 +1,18 @@
-// Auditoria: leitura (só admin, validada no banco) e eventos simples de uso.
-import { supabase, verificar } from '../lib/supabase.js'
+// Auditoria da demonstração: leitura só para a administração (conferida no serviço)
+// e eventos simples de uso. Guarda perfil, ação e código, nunca conteúdo.
+import { lerAuditoriaDemo, registrarAcessoNegado, registrarEventoDemo } from './demoStore.js'
 
-/** Registra um evento permitido. Falhas aqui não devem travar a tela. */
+/** Registra um evento permitido. Nunca trava a tela. */
 export async function registrarEvento(acao, alvo = null) {
-  try {
-    await supabase.rpc('log_event', { p_action: acao, p_target: alvo })
-  } catch {
-    // Sem rede: o evento é perdido, mas a ação da pessoa continua.
-  }
+  registrarEventoDemo(acao, alvo)
+}
+
+/** Registra a tentativa de abrir uma área bloqueada para o perfil. */
+export function registrarBloqueio(area) {
+  registrarAcessoNegado(area)
 }
 
 /** Devolve { allowed, message?, logs? }. Quem não é admin recebe allowed=false. */
 export async function lerAuditoria(limite = 50) {
-  return verificar(await supabase.rpc('read_audit_logs', { p_limit: limite }), 'Não foi possível consultar a auditoria.')
+  return lerAuditoriaDemo(limite)
 }

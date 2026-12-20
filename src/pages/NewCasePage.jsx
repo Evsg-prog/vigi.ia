@@ -38,7 +38,7 @@ export default function NewCasePage() {
   const [processandoArquivo, setProcessandoArquivo] = useState(false)
   const [erros, setErros] = useState({})
   const origem = parametros.get('origem')
-  const riscoSugerido = ['baixo', 'medio', 'alto'].includes(parametros.get('risco')) ? parametros.get('risco') : 'medio'
+  const riscoSugerido = ['baixo', 'medio', 'alto', 'critico'].includes(parametros.get('risco')) ? parametros.get('risco') : 'medio'
 
   function alterar(campo, valor) {
     setForm((f) => ({ ...f, [campo]: valor }))

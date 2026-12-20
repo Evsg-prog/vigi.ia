@@ -1,48 +1,25 @@
-// Tela 01 — Entrada. Sem cadastro público: só os 3 perfis de demonstração.
-import { Check, Lock, Mail, UserRound } from 'lucide-react'
-import { useState } from 'react'
+// Tela 01 — Entrada. Acesso DEMONSTRATIVO: sem e-mail, senha, cadastro ou banco de dados.
+// Cada botão entra direto com um perfil, e o perfil define o que pode ser aberto.
+import { ArrowRight, Check, Search, ShieldCheck, UserRound } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { Aviso, BotaoContorno, BotaoPrimario, EscudoV, Logo, Rotulo, classeCampo } from '../components/ui.jsx'
-import { PAPEIS, PERFIS_DEMO } from '../data/catalog.js'
+import { EscudoV, Logo } from '../components/ui.jsx'
+import { PERFIS_DEMO } from '../data/catalog.js'
+import { podeAcessarRota } from '../data/permissions.js'
 import { useAuth } from '../hooks/useAuth.js'
 
-const SENHA_DEMO = import.meta.env.VITE_DEMO_PASSWORD ?? ''
+const ICONE_PERFIL = { cidadao: UserRound, investigador: Search, admin: ShieldCheck }
 
 export default function LoginPage() {
   const { perfil, entrar } = useAuth()
   const navegar = useNavigate()
   const local = useLocation()
-  const [email, setEmail] = useState('')
-  const [senha, setSenha] = useState('')
-  const [enviando, setEnviando] = useState(false)
-  const [erro, setErro] = useState('')
-  const [mostrarPerfis, setMostrarPerfis] = useState(false)
-  const [avisoSenha, setAvisoSenha] = useState(false)
 
   if (perfil) return <Navigate to="/" replace />
 
-  async function aoEntrar(evento) {
-    evento.preventDefault()
-    setErro('')
-    if (!email || !senha) {
-      setErro('Preencha o e-mail e a senha, ou escolha um perfil de demonstração.')
-      return
-    }
-    setEnviando(true)
-    try {
-      await entrar(email, senha)
-      navegar(local.state?.de ?? '/', { replace: true })
-    } catch (e) {
-      setErro(e.message)
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  function escolherPerfil(perfilDemo) {
-    setEmail(perfilDemo.email)
-    setSenha(SENHA_DEMO)
-    setErro('')
+  function aoEscolher(papel) {
+    entrar(papel)
+    const destino = local.state?.de ?? '/'
+    navegar(podeAcessarRota(papel, destino) ? destino : '/', { replace: true })
   }
 
   return (
@@ -83,83 +60,39 @@ export default function LoginPage() {
           </div>
         </section>
 
-        <section aria-label="Acesso">
-          <form onSubmit={aoEntrar} noValidate>
-            <Rotulo htmlFor="email">E-mail</Rotulo>
-            <div className="relative">
-              <Mail className="absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2 text-verde" aria-hidden="true" />
-              <input
-                id="email"
-                type="email"
-                autoComplete="username"
-                placeholder="seuemail@exemplo.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={`${classeCampo} pl-14`}
-              />
-            </div>
+        <section aria-labelledby="titulo-perfis">
+          <h2 id="titulo-perfis" className="text-2xl font-extrabold tracking-tight">Escolha um perfil de demonstração</h2>
+          <p className="mt-1 text-texto-2">Entre direto, sem senha e sem cadastro. Você pode trocar de perfil a qualquer momento pelo botão Sair.</p>
 
-            <div className="mt-6">
-              <Rotulo htmlFor="senha">Senha</Rotulo>
-              <div className="relative">
-                <Lock className="absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2 text-verde" aria-hidden="true" />
-                <input
-                  id="senha"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Digite sua senha"
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
-                  className={`${classeCampo} pl-14`}
-                />
-              </div>
-            </div>
-
-            <div className="mt-3 text-right">
-              <button type="button" onClick={() => setAvisoSenha(true)} className="font-bold text-verde-texto hover:underline">
-                Esqueci minha senha
-              </button>
-            </div>
-            {avisoSenha && (
-              <Aviso tipo="info">
-                Os perfis de demonstração não têm recuperação de senha. Use o botão abaixo para escolher um perfil.
-              </Aviso>
-            )}
-
-            {erro && <Aviso tipo="erro">{erro}</Aviso>}
-
-            <BotaoPrimario type="submit" carregando={enviando} className="mt-6">
-              Entrar
-            </BotaoPrimario>
-          </form>
-
-          <BotaoContorno className="mt-4" onClick={() => setMostrarPerfis((v) => !v)} aria-expanded={mostrarPerfis}>
-            <UserRound className="h-5 w-5" aria-hidden="true" /> Usar um perfil de demonstração
-          </BotaoContorno>
-
-          {mostrarPerfis && (
-            <ul className="aparecer mt-4 space-y-3">
-              {PERFIS_DEMO.map((p) => (
+          <ul className="mt-6 space-y-4">
+            {PERFIS_DEMO.map((p) => {
+              const Icone = ICONE_PERFIL[p.papel]
+              return (
                 <li key={p.papel}>
                   <button
                     type="button"
-                    onClick={() => escolherPerfil(p)}
-                    className={`w-full rounded-2xl border bg-white px-5 py-4 text-left shadow-card transition hover:border-verde ${
-                      email === p.email ? 'border-verde ring-2 ring-verde/30' : 'border-borda'
-                    }`}
+                    onClick={() => aoEscolher(p.papel)}
+                    className="group flex w-full items-center gap-4 rounded-3xl border border-borda bg-white px-5 py-5 text-left shadow-card transition hover:border-verde focus-visible:border-verde"
                   >
-                    <span className="block font-bold text-texto">{PAPEIS[p.papel]}</span>
-                    <span className="block text-sm text-texto-2">{p.descricao}</span>
+                    <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-menta text-verde">
+                      <Icone className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-extrabold tracking-[0.08em] text-verde-texto uppercase">{p.botao}</span>
+                      <ul className="mt-1 space-y-0.5 text-sm text-texto-2">
+                        {p.itens.map((item) => (
+                          <li key={item}>• {item}</li>
+                        ))}
+                      </ul>
+                    </span>
+                    <ArrowRight className="h-5 w-5 shrink-0 text-verde transition group-hover:translate-x-1" aria-hidden="true" />
                   </button>
                 </li>
-              ))}
-              <li className="text-center text-xs text-texto-3">
-                O cadastro público está desativado. Escolha um perfil e toque em Entrar.
-              </li>
-            </ul>
-          )}
+              )
+            })}
+          </ul>
 
-          <p className="mt-6 text-center text-sm text-texto-3">Demonstração: não use dados pessoais reais.</p>
+          <p className="mt-6 text-center text-sm text-texto-3">Demonstração: todos os registros são fictícios. Não use dados pessoais reais.</p>
           <p className="mt-1 text-center text-xs text-texto-3">
             Projeto conceitual do Hackathon Natal Papo de Dev. Sem vínculo com polícia, bancos ou órgãos públicos.
           </p>

@@ -9,11 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint src",
-    "perfis-demo": "node --env-file=.env.local scripts/criar-perfis-demo.mjs"
+    "lint": "eslint src"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.1",
     "jspdf": "^3.0.4",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

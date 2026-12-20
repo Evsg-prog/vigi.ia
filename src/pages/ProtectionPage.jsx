@@ -83,9 +83,9 @@ function MinhaConta({ aberto, aoFechar }) {
   const { limparTudo } = useSessionData()
   const navegar = useNavigate()
 
-  async function aoSair() {
+  function aoSair() {
     limparTudo()
-    await sair()
+    sair()
     navegar('/entrar', { replace: true })
   }
 
@@ -113,15 +113,16 @@ function MinhaConta({ aberto, aoFechar }) {
         <h3 className="text-xs font-bold tracking-[0.12em] text-texto-2 uppercase">Privacidade</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           <li>Mensagens e links analisados não são guardados nem enviados.</li>
-          <li>Arquivos não saem do aparelho; só o código SHA-256 e o tamanho podem ser guardados.</li>
+          <li>Arquivos não saem do aparelho; só nome mascarado, tamanho e código SHA-256 ficam guardados nesta aba.</li>
+          <li>Não há banco de dados nem servidor: os dados de demonstração são fictícios e somem ao fechar a aba.</li>
           <li>Registros feitos nesta sessão ficam só na memória da aba.</li>
         </ul>
       </section>
       <section className="mt-5">
         <h3 className="text-xs font-bold tracking-[0.12em] text-texto-2 uppercase">Segurança</h3>
-        <p className="mt-2 text-sm">A sessão fica só nesta aba e termina ao fechar o navegador.</p>
+        <p className="mt-2 text-sm">Acesso de demonstração, sem senha. O perfil escolhido fica só nesta aba e termina ao sair ou fechar o navegador.</p>
         <button type="button" onClick={aoSair} className="mt-3 inline-flex items-center gap-2 font-bold text-vermelho hover:underline">
-          <LogOut className="h-4 w-4" aria-hidden="true" /> Sair e apagar dados da sessão
+          <LogOut className="h-4 w-4" aria-hidden="true" /> Sair e voltar à escolha de perfil
         </button>
       </section>
     </Modal>

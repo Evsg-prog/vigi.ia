@@ -33,6 +33,7 @@ export default function MessageCheckPage() {
     await concluir({
       tipo: 'mensagem',
       risco: resultado.risco,
+      pontuacao: resultado.pontuacao,
       sinais: resultado.sinais,
       detalhes: { ocultados: resultado.ocultados, totalOcultados: resultado.totalOcultados, links: resultado.linksEncontrados },
     })
