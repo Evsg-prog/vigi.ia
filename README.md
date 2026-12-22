@@ -5,8 +5,8 @@
 **Participante:** Emanuel Vitor  
 **Área de atuação:** Estágio de desenvolvedor  
 **Formato da entrega:** aplicação web  
-**Pitch:**  (https://drive.google.com/drive/folders/1rnGDKL6ikejeTunOJbFmq5oeJLOZ2joZ)
-**Perfil para divulgação em caso de premiação:** emanuel.vsg
+**Pitch:** https://drive.google.com/drive/folders/1rnGDKL6ikejeTunOJbFmq5oeJLOZ2joZ  
+**Perfil para divulgação em caso de premiação:** https://www.instagram.com/emanuel.vsg/
 
 > **Projeto conceitual.** Não tem vínculo com polícia, bancos ou órgãos públicos. Todos os registros são **fictícios**. As avaliações de risco são indicativas e não comprovam crime nem autoria.
 

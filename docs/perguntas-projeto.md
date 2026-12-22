@@ -104,7 +104,7 @@ Referências completas na seção **Bibliografia**.
 
 ## 4. Faça o pitch do seu projeto
 
-**Vídeo do pitch (até 1min30):** [link do vídeo]
+**Vídeo do pitch (até 1min30):** https://drive.google.com/drive/folders/1rnGDKL6ikejeTunOJbFmq5oeJLOZ2joZ
 
 Texto do pitch:
 
